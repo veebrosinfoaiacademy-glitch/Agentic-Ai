@@ -1,0 +1,5 @@
+order_id,customer_id,product_id,quantity,status
+O-2001,C-001,P-20,1,delayed
+O-2002,C-002,P-10,3,delivered
+O-2003,C-003,P-30,2,shipped
+O-2004,C-004,P-20,1,cancelled

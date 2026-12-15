@@ -1,0 +1,136 @@
+{
+  "@context": {
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "csl": "urn:sample:csl#",
+    "ex": "urn:sample:shop#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:Customer",
+      "@type": "owl:Class",
+      "rdfs:label": "Customer",
+      "csl:source": "customers",
+      "csl:keyColumn": "customer_id",
+      "csl:labelColumn": "name"
+    },
+    {
+      "@id": "ex:Product",
+      "@type": "owl:Class",
+      "rdfs:label": "Product",
+      "csl:source": "products",
+      "csl:keyColumn": "product_id",
+      "csl:labelColumn": "name"
+    },
+    {
+      "@id": "ex:Order",
+      "@type": "owl:Class",
+      "rdfs:label": "Order",
+      "csl:source": "orders",
+      "csl:keyColumn": "order_id"
+    },
+    {
+      "@id": "ex:customer_name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "name",
+      "rdfs:domain": {
+        "@id": "ex:Customer"
+      },
+      "csl:column": "name"
+    },
+    {
+      "@id": "ex:customer_city",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "city",
+      "rdfs:domain": {
+        "@id": "ex:Customer"
+      },
+      "csl:column": "city"
+    },
+    {
+      "@id": "ex:product_name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "name",
+      "rdfs:domain": {
+        "@id": "ex:Product"
+      },
+      "csl:column": "name"
+    },
+    {
+      "@id": "ex:product_price",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "price",
+      "rdfs:domain": {
+        "@id": "ex:Product"
+      },
+      "csl:column": "price"
+    },
+    {
+      "@id": "ex:order_quantity",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "quantity",
+      "rdfs:domain": {
+        "@id": "ex:Order"
+      },
+      "csl:column": "quantity"
+    },
+    {
+      "@id": "ex:order_status",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "status",
+      "rdfs:domain": {
+        "@id": "ex:Order"
+      },
+      "csl:column": "status"
+    },
+    {
+      "@id": "ex:placedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": "placedBy",
+      "rdfs:domain": {
+        "@id": "ex:Order"
+      },
+      "rdfs:range": {
+        "@id": "ex:Customer"
+      },
+      "csl:column": "customer_id"
+    },
+    {
+      "@id": "ex:contains",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": "contains",
+      "rdfs:domain": {
+        "@id": "ex:Order"
+      },
+      "rdfs:range": {
+        "@id": "ex:Product"
+      },
+      "csl:column": "product_id"
+    },
+    {
+      "@id": "ex:Supplier",
+      "@type": "owl:Class",
+      "rdfs:label": "Supplier"
+    },
+    {
+      "@id": "ex:product_weight",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": "weight",
+      "rdfs:domain": {
+        "@id": "ex:Product"
+      },
+      "csl:column": "weight"
+    },
+    {
+      "@id": "ex:suppliedBy",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": "suppliedBy",
+      "rdfs:domain": {
+        "@id": "ex:Product"
+      },
+      "rdfs:range": {
+        "@id": "ex:Supplier"
+      }
+    }
+  ]
+}
