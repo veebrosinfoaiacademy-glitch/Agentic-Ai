@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard'
 import DeveloperAgent from './pages/DeveloperAgent'
 import DocumentDetail from './pages/DocumentDetail'
 import Documents from './pages/Documents'
+import KnowledgeAgent from './pages/KnowledgeAgent'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Register from './pages/Register'
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/content" element={<ContentAgent />} />
           <Route path="/developer" element={<DeveloperAgent />} />
+          <Route path="/knowledge" element={<KnowledgeAgent />} />
           <Route path="/documents" element={<Documents />} />
           <Route path="/documents/:documentId" element={<DocumentDetail />} />
           <Route path="/conversations" element={<Conversations />} />

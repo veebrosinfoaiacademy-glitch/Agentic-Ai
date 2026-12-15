@@ -15,6 +15,7 @@ from app.routes import (
     developer,
     documents,
     health,
+    knowledge,
     usage,
 )
 
@@ -27,3 +28,4 @@ api_router.include_router(developer.router, prefix="/developer")
 api_router.include_router(documents.router, prefix="/documents")
 api_router.include_router(conversations.router, prefix="/conversations")
 api_router.include_router(usage.router, prefix="/usage")
+api_router.include_router(knowledge.router, prefix="/knowledge")

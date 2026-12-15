@@ -52,6 +52,16 @@ npm test
 
 ---
 
+## Knowledge Agent (RAG, CSL, Agentic AI)
+
+A third agent that answers questions from your own documents and records, using
+retrieval, an ontology-backed graph, or both, and shows what it retrieved. It
+runs without a Groq key in a clearly labelled offline mode, with sample data
+included. It can also run fully locally with Ollama and Neo4j, and score
+answers with DeepEval. Setup, configuration and limits: [backend/docs/knowledge.md](backend/docs/knowledge.md).
+
+---
+
 ## API response format
 
 Every endpoint returns one of two shapes.

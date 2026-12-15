@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: '◆' },
   { to: '/content', label: 'Content Agent', icon: '✎' },
   { to: '/developer', label: 'Developer Agent', icon: '⌘' },
+  { to: '/knowledge', label: 'Knowledge Agent', icon: '⌬' },
   { to: '/documents', label: 'Documents', icon: '⬒' },
   { to: '/conversations', label: 'Conversations', icon: '☰' },
 ]

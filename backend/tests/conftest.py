@@ -64,6 +64,13 @@ class FakeMongoClient:
 
 
 @pytest.fixture(autouse=True)
+def default_backends(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests must not depend on the provider or graph a local .env selects."""
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(settings, "GRAPH_BACKEND", "memory")
+
+
+@pytest.fixture(autouse=True)
 def reset_singletons() -> Iterator[None]:
     """Return the shared singletons to a clean state after each test.
 

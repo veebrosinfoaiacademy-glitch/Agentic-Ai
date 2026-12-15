@@ -7,7 +7,9 @@ we ask "where does this value come from?".
 """
 
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +40,26 @@ class Settings(BaseSettings):
     # temperature, a blog writer wants higher), so they are method arguments.
     GROQ_TIMEOUT_SECONDS: float = 30.0
     GROQ_MAX_RETRIES: int = 2
+
+    # ---- Model provider ----
+    # "ollama" runs a local model; no text leaves the machine.
+    LLM_PROVIDER: Literal["groq", "ollama"] = "groq"
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "qwen3:1.7b"
+    OLLAMA_TIMEOUT_SECONDS: float = 300.0
+    # "none" switches off a reasoning model's thinking, which is slow on a CPU.
+    OLLAMA_REASONING_EFFORT: str = "none"
+
+    # Offers the "CrewAI agent chooses" mode in the UI. Needs crewai installed.
+    CREW_ENABLED: bool = False
+
+    # ---- Graph backend ----
+    # "neo4j" traverses with Cypher; "memory" needs no graph database.
+    GRAPH_BACKEND: Literal["memory", "neo4j"] = "memory"
+    NEO4J_URI: str = "bolt://localhost:7687"
+    NEO4J_USER: str = "neo4j"
+    NEO4J_PASSWORD: str | None = None
+    NEO4J_TIMEOUT_SECONDS: float = 15.0
 
     # ---- MongoDB Atlas (required from Phase 3 onwards) ----
     MONGODB_URI: str | None = None
@@ -75,6 +97,28 @@ class Settings(BaseSettings):
     # 2 MB PDF can yield far more text than a 2 MB image-heavy one, and it is
     # the character count, not the file size, that reaches the model later.
     DOCUMENT_MAX_EXTRACTED_CHARACTERS: int = 100_000
+
+    # ---- Knowledge agent: RAG, CSL and agent ----
+    RAG_CHUNK_SIZE: int = Field(default=800, ge=100, le=8000)
+    RAG_CHUNK_OVERLAP: int = Field(default=100, ge=0, le=2000)
+    RAG_EMBEDDER: Literal["tfidf", "char_ngram"] = "tfidf"
+    RAG_TOP_K: int = Field(default=4, ge=1, le=20)
+    RAG_MIN_SCORE: float = Field(default=0.08, ge=0, le=1)
+    GRAPH_MAX_HOPS: int = Field(default=2, ge=0, le=4)
+    GRAPH_MAX_NODES: int = Field(default=25, ge=1, le=200)
+    AGENT_MAX_STEPS: int = Field(default=4, ge=1, le=8)
+    KNOWLEDGE_MAX_SOURCES: int = 50
+    KNOWLEDGE_MAX_RECORDS: int = 2000
+
+    # Example pass marks, not agreed requirements. Change them to suit.
+    EVAL_FAITHFULNESS_MIN: float = 0.90
+    EVAL_RELEVANCY_MIN: float = 0.85
+    EVAL_HALLUCINATION_MAX: float = 0.10
+    EVAL_CONTEXT_PRECISION_MIN: float = 0.50
+    EVAL_CONTEXT_RECALL_MIN: float = 0.50
+    ONTOLOGY_ENTITY_COVERAGE_MIN: float = 0.90
+    ONTOLOGY_RELATIONSHIP_COVERAGE_MIN: float = 0.85
+    ONTOLOGY_ATTRIBUTE_COVERAGE_MIN: float = 0.85
 
     @property
     def cors_origins_list(self) -> list[str]:

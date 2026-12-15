@@ -8,6 +8,7 @@ SECURITY: no function here ever logs a password, a hash, a token or the
 signing secret. There is a test asserting that.
 """
 
+import hashlib
 import logging
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -163,3 +164,8 @@ def decode_access_token(token: str) -> dict:
         )
 
     return payload
+
+
+def content_fingerprint(data: bytes) -> str:
+    """SHA-256 of a file's bytes, for lineage. Not for passwords."""
+    return hashlib.sha256(data).hexdigest()

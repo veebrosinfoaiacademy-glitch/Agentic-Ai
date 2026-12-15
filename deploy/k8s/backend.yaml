@@ -1,0 +1,54 @@
+# Backend only. MongoDB, Neo4j and Ollama are reached by URL (ConfigMap).
+# Untested: written without a cluster. See backend/docs/knowledge.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: knowledge-backend
+data:
+  DEBUG: "false"
+  CORS_ORIGINS: "https://your-frontend.example.com"
+  LLM_PROVIDER: "groq"
+  GRAPH_BACKEND: "memory"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knowledge-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: knowledge-backend}
+  template:
+    metadata:
+      labels: {app: knowledge-backend}
+    spec:
+      containers:
+        - name: api
+          image: your-registry/knowledge-backend:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: knowledge-backend}
+            - secretRef: {name: knowledge-backend}
+          readinessProbe:
+            httpGet: {path: /api/health, port: 8000}
+          livenessProbe:
+            httpGet: {path: /api/health, port: 8000}
+            initialDelaySeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: knowledge-backend
+spec:
+  selector: {app: knowledge-backend}
+  ports:
+    - port: 80
+      targetPort: 8000

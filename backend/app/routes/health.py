@@ -38,7 +38,7 @@ def get_health() -> dict:
     ai_status = {
         "configured": groq_service.is_configured,
         "model": groq_service.model,
-        "provider": "groq",
+        "provider": settings.LLM_PROVIDER,
     }
 
     # Not configured is a valid state during early development, so it is not

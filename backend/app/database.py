@@ -40,6 +40,8 @@ CONVERSATIONS_COLLECTION = "conversations"
 MESSAGES_COLLECTION = "messages"
 USAGE_COLLECTION = "usage"
 DOCUMENTS_COLLECTION = "documents"
+KNOWLEDGE_COLLECTION = "knowledge_sources"
+ONTOLOGIES_COLLECTION = "ontologies"
 
 # How long to wait for Atlas before giving up. The PyMongo default is 30s,
 # which would make a misconfigured cluster look like a hung server.
@@ -230,6 +232,13 @@ class MongoDB:
                 [("user_id", 1), ("created_at", -1)], name="user_documents"
             )
 
+            database[KNOWLEDGE_COLLECTION].create_index(
+                [("user_id", 1), ("source_id", 1)], unique=True, name="uniq_user_source"
+            )
+            database[ONTOLOGIES_COLLECTION].create_index(
+                [("user_id", 1), ("name", 1)], unique=True, name="uniq_user_ontology"
+            )
+
             logger.info("Database indexes ensured")
         except PyMongoError as exc:
             # A failure here must not stop the application from starting; the
@@ -300,3 +309,13 @@ def get_usage_collection() -> Collection:
 def get_documents_collection() -> Collection:
     """Handle for persisted documents."""
     return mongodb.get_database()[DOCUMENTS_COLLECTION]
+
+
+def get_knowledge_collection() -> Collection:
+    """Handle for ingested knowledge sources."""
+    return mongodb.get_database()[KNOWLEDGE_COLLECTION]
+
+
+def get_ontologies_collection() -> Collection:
+    """Handle for stored ontologies."""
+    return mongodb.get_database()[ONTOLOGIES_COLLECTION]

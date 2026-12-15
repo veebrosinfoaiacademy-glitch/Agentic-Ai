@@ -1,0 +1,23 @@
+{
+  "label": "SAMPLE evaluation cases for the fictional sample data. Not business acceptance criteria.",
+  "cases": [
+    {
+      "id": "refund-time",
+      "mode": "rag",
+      "question": "How long do refunds take?",
+      "expected_answer": "Refunds are paid to the original payment method within 7 working days after the returned item is inspected."
+    },
+    {
+      "id": "delayed-order",
+      "mode": "agent",
+      "question": "What happens to order O-1002 if it is delayed?",
+      "expected_answer": "A delayed order gets a new delivery date by email within 2 working days. A customer may cancel a delayed order at no charge."
+    },
+    {
+      "id": "customer-products",
+      "mode": "csl",
+      "question": "Which products did Asha Demo order?",
+      "expected_answer": "Trail Lamp. Water Filter."
+    }
+  ]
+}

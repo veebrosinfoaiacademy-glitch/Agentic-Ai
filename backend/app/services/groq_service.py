@@ -1,6 +1,7 @@
 """Groq API communication.
 
-This is the only module in the project that imports the Groq SDK. Agents in
+This is the only module in the project that imports the Groq SDK. With
+LLM_PROVIDER=ollama the same service talks to a local Ollama server instead. Agents in
 later phases build prompts and hand them here; they never see a Groq client,
 a model ID or an SDK exception. Swapping providers means rewriting this file
 and nothing else.
@@ -25,6 +26,7 @@ from groq import (
 )
 
 from app.config import settings
+from app.services.ollama_client import OllamaClient
 from app.utils.errors import AppError
 
 logger = logging.getLogger("app.groq")
@@ -60,6 +62,15 @@ def _scrub(text: str) -> str:
     return text
 
 
+@dataclass
+class GroqChatResult:
+    """One assistant turn that may request tools instead of answering."""
+
+    content: str
+    model: str
+    tool_calls: list[dict[str, str]] = field(default_factory=list)
+
+
 class GroqService:
     """Reusable Groq client wrapper."""
 
@@ -68,12 +79,14 @@ class GroqService:
 
     @property
     def is_configured(self) -> bool:
-        """True when GROQ_API_KEY is present in the environment."""
-        return bool(settings.GROQ_API_KEY)
+        """True when a local model is selected or GROQ_API_KEY is present."""
+        return settings.LLM_PROVIDER == "ollama" or bool(settings.GROQ_API_KEY)
 
     @property
     def model(self) -> str:
         """The single source of truth for which model we call."""
+        if settings.LLM_PROVIDER == "ollama":
+            return settings.OLLAMA_MODEL
         return settings.GROQ_MODEL
 
     def _get_client(self) -> Groq:
@@ -90,6 +103,10 @@ class GroqService:
                 message="AI service is not configured",
                 status_code=503,
             )
+
+        if self._client is None and settings.LLM_PROVIDER == "ollama":
+            self._client = OllamaClient()
+            logger.info("Ollama client initialised for model '%s'", self.model)
 
         if self._client is None:
             self._client = Groq(
@@ -159,6 +176,44 @@ class GroqService:
             raise self._to_app_error(exc) from exc
 
         return self._parse_response(response)
+
+    def chat(
+        self,
+        messages: list[dict],
+        tools: list[dict],
+        temperature: float = DEFAULT_TEMPERATURE,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+    ) -> GroqChatResult:
+        """One turn of a tool-calling conversation. Errors map as in generate()."""
+        client = self._get_client()
+        logger.info("Groq tool request: model=%s, messages=%d", self.model, len(messages))
+        try:
+            response = client.chat.completions.create(
+                model=self.model,
+                messages=messages,  # type: ignore[arg-type]
+                tools=tools,  # type: ignore[arg-type]
+                temperature=temperature,
+                max_completion_tokens=max_tokens,
+            )
+        except Exception as exc:
+            raise self._to_app_error(exc) from exc
+
+        choices = getattr(response, "choices", None)
+        if not choices:
+            raise AppError(
+                code="AI_EMPTY_RESPONSE",
+                message="AI service returned an empty response",
+                status_code=502,
+            )
+        message = choices[0].message
+        return GroqChatResult(
+            content=getattr(message, "content", None) or "",
+            model=getattr(response, "model", self.model),
+            tool_calls=[
+                {"id": c.id, "name": c.function.name, "arguments": c.function.arguments}
+                for c in getattr(message, "tool_calls", None) or []
+            ],
+        )
 
     def _parse_response(self, response: object) -> GroqResult:
         """Pull the generated text out of the SDK response object.
